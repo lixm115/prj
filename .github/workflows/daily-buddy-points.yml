@@ -1,0 +1,40 @@
+name: WorkBuddy 每日签到与猫猫旅行
+
+on:
+  schedule:
+    # UTC 16:30 = 北京时间次日 00:30；GitHub 免费 schedule 支持
+    - cron: '30 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workbuddy-daily-points
+  cancel-in-progress: false
+
+jobs:
+  daily-points:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 执行签到 + 猫猫旅行 + 飞书推送
+        env:
+          WORKBUDDY_TOKEN: ${{ secrets.WORKBUDDY_TOKEN }}
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          TZ_OFFSET_HOURS: '8'
+        run: |
+          set -euo pipefail
+          PY="$(command -v python3 || command -v python)"
+          if [ -z "$PY" ]; then
+            echo "ERROR: 未找到 python 解释器" >&2
+            exit 1
+          fi
+          if [ -z "${WORKBUDDY_TOKEN:-}" ]; then
+            echo "ERROR: 缺少 Secret WORKBUDDY_TOKEN，请先在本机运行 scripts/refresh_token.sh" >&2
+            exit 1
+          fi
+          "$PY" scripts/daily_buddy.py
