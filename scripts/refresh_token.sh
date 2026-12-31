@@ -34,11 +34,11 @@ WORKBUDDY_AT_REST_SECRET_KEY="$AT_REST_KEY" \
 
 [ -s "$TMP_TOKEN" ] || { echo "ERROR: token 为空，请确认客户端已登录" >&2; exit 1; }
 
-# 3) 写入 GitHub Secret（--body-file 从临时文件读取，token 不进命令行、不进日志）
+# 3) 写入 GitHub Secret（stdin 重定向，token 不进命令行、不进日志）
 if [ -n "$REPO_ARG" ]; then
-  "$GH" secret set WORKBUDDY_TOKEN --repo "$REPO_ARG" --body-file "$TMP_TOKEN"
+  "$GH" secret set WORKBUDDY_TOKEN --repo "$REPO_ARG" < "$TMP_TOKEN"
 else
-  "$GH" secret set WORKBUDDY_TOKEN --body-file "$TMP_TOKEN"
+  "$GH" secret set WORKBUDDY_TOKEN < "$TMP_TOKEN"
 fi
 
 echo "OK: WORKBUDDY_TOKEN 已更新（token 未显示、未写入仓库文件）"
