@@ -16,6 +16,10 @@ REPO_ARG="${1:-}"
 PY="$(command -v python3 || command -v python || true)"
 NODE="$(command -v node || true)"
 GH="$(command -v gh || true)"
+# 用户级 PATH 尚未在当前会话刷新时，回退到本机 gh 安装目录
+if [ -z "$GH" ] && [ -x "$HOME/.workbuddy/gh-cli/bin/gh.exe" ]; then
+  GH="$HOME/.workbuddy/gh-cli/bin/gh.exe"
+fi
 
 [ -n "$PY" ] || { echo "ERROR: 未找到 python/python3" >&2; exit 1; }
 [ -n "$NODE" ] || { echo "ERROR: 未找到 node（WorkBuddy 自带 node 也可加入 PATH）" >&2; exit 1; }
